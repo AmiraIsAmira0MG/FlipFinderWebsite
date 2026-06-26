@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>eBay OAuth Redirect</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #000; color: #fff; }
+        .container { max-width: 600px; margin: 0 auto; background: #1a1a1a; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        h1 { color: #fff; text-align: center; }
+        .instructions { background: #2a2a2a; padding: 20px; border-radius: 5px; margin: 20px 0; color: #ddd; }
+        .code-box {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        .btn {
+            background: #0d6efd;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover { background: #0b5ed7; }
+        .footer { text-align: center; margin-top: 30px; color: #aaa; font-size: 14px; }
+        a { color: #0d6efd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>eBay OAuth Redirect</h1>
+        <div class="instructions">
+            <p><strong>You have been redirected here after authorizing the FlipFinder bot on eBay.</strong></p>
+            <p>Please copy the authorization code below and paste it into Discord using the command:</p>
+            <p style="font-size: 20px; text-align: center; margin: 15px 0;"><code>!auth <span id="code-display">[WAITING FOR CODE...]</span></code></p>
+        </div>
+        <div id="code-box" class="code-box">Loading authorization code...</div>
+        <div class="footer">
+            <p>FlipFinder Bot &copy; 2026</p>
+        </div>
+    </div>
+
+    <script>
+        // Parse the URL to get the 'code' parameter
+        function getParameterByName(name) {
+            const match = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+            return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : null;
+        }
+
+        const code = getParameterByName('code');
+        const codeDisplay = document.getElementById('code-display');
+        const codeBox = document.getElementById('code-box');
+
+        if (code) {
+            codeDisplay.textContent = code;
+            codeBox.textContent = code;
+
+            // Make the code box clickable to copy
+            codeBox.addEventListener('click', function() {
+                navigator.clipboard.writeText(code).then(() => {
+                    // Show temporary success message
+                    const originalText = codeBox.textContent;
+                    codeBox.textContent = 'Code copied! ✓';
+                    setTimeout(() => {
+                        codeBox.textContent = originalText;
+                    }, 1500);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    alert('Failed to copy code. Please manually select and copy the code above.');
+                });
+            });
+
+            // Also show instructions to click
+            const hint = document.createElement('p');
+            hint.style.textAlign = 'center';
+            hint.style.color = '#0d6efd';
+            hint.style.fontSize = '14px';
+            hint.style.margin = '10px 0';
+            hint.innerHTML = '<em>Click the code above to copy to clipboard</em>';
+            document.querySelector('.container').insertBefore(hint, codeBox.nextSibling);
+        } else {
+            codeBox.textContent = 'No authorization code found in the URL.';
+            codeBox.style.background = '#2a2a2a';
+            codeBox.style.color = '#fff';
+
+            // Show help
+            const helpDiv = document.createElement('div');
+            helpDiv.style.background = '#2a2a2a';
+            helpDiv.style.border = '1px solid #444';
+            helpDiv.style.borderRadius = '5px';
+            helpDiv.style.padding = '15px';
+            helpDiv.style.margin = '20px 0';
+            helpDiv.innerHTML = `
+                <strong>What to do next:</strong><br>
+                1. Go back to the eBay authorization page and complete the sign-in process<br>
+                2. After authorizing, you will be redirected here again with the code in the URL<br>
+                3. Copy the entire URL from your browser's address bar<br>
+                4. Extract the <code>code</code> parameter value (everything after <code>code=</code> up to <code>&</code>&</code> or end of URL)<br>
+                5. In Discord, use: <code>!auth <your_code_here></code>
+            `;
+            document.querySelector('.container').insertBefore(helpDiv, codeBox.nextSibling);
+        }
+    </script>
+</body>
+</html>
